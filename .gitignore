@@ -1,0 +1,9 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+.venv/
+.cache/speech_models/
+.cache/speech_wheels/
+.cache/*.sqlite3
+logs/

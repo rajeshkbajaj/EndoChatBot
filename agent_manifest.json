@@ -1,0 +1,171 @@
+{
+  "agent_id": "endoscopy-knowledge-chatbot",
+  "display_name": "Endoscopy Quality Knowledge ChatBot",
+  "version": "2.1.0",
+  "description": "AI-powered document intelligence assistant for Endoscopy quality engineering. Enables instant Q&A, structured analysis, and audit-ready reporting across regulatory and technical documents.",
+  "owner_team": "Endoscopy Quality Engineering",
+  "business_domain": "Medical Device Quality & Regulatory",
+  "deployment": {
+    "desktop_app": "main.py (Tkinter)",
+    "web_app": "app.py (Streamlit)",
+    "model": "gpt-5.2",
+    "api_provider": "Medtronic Internal GPT Platform"
+  },
+  "capabilities": [
+    {
+      "id": "document_review",
+      "name": "Document Review & Release Readiness",
+      "description": "Reviews an uploaded deliverable and references against a human-confirmed checklist, with an optional source-derived Five-Pillar Feature Quality checklist, selectable language/completeness layers, location-validated corrections and required-field evidence; retains guidance provenance, findings, revision history and gated self-declared human sign-off.",
+      "trigger": "Document Review workspace",
+      "mode": "advisory text-evidence review; not formal release authorization or an authenticated electronic signature"
+    },
+    {
+      "id": "qa",
+      "name": "Document Q&A",
+      "description": "Answer natural-language questions against loaded documents using hybrid retrieval + GPT synthesis.",
+      "trigger": "free-text question",
+      "retrieval": true,
+      "caching": true
+    },
+    {
+      "id": "vv",
+      "name": "V&V Traceability Analysis",
+      "description": "Generates traceability matrix linking design inputs, requirements, and verification evidence.",
+      "trigger": "analysis button",
+      "profile": "vv"
+    },
+    {
+      "id": "fo",
+      "name": "Field Observation / Complaint Analysis",
+      "description": "Extracts and categorises field observations, customer complaints, and service reports.",
+      "trigger": "analysis button",
+      "profile": "fo"
+    },
+    {
+      "id": "logs",
+      "name": "Log Categorization Analysis",
+      "description": "Parses and classifies large device logs, trace files, and issue records.",
+      "trigger": "analysis button",
+      "profile": "logs"
+    },
+    {
+      "id": "image_verify",
+      "name": "Image Verification Analysis",
+      "description": "Verifies photographic evidence against acceptance criteria using multi-modal GPT.",
+      "trigger": "analysis button",
+      "profile": "image_verify"
+    },
+    {
+      "id": "structured_logs",
+      "name": "Structured Log Analysis",
+      "description": "Runs structured pattern detection and anomaly identification across device telemetry logs.",
+      "trigger": "analysis button",
+      "profile": "structured_logs"
+    },
+    {
+      "id": "polarion_draft",
+      "name": "Polarion Test Draft Assistance",
+      "description": "Generates automation-ready test outlines from Polarion work items.",
+      "trigger": "analysis button",
+      "profile": "polarion_draft"
+    },
+    {
+      "id": "catalog_requirement_coverage",
+      "name": "Requirement Coverage Review",
+      "description": "Uses approved Copilot catalog guidance to review selected, already-loaded requirement, specification, and test evidence; produces cited gap analysis and draft tests.",
+      "trigger": "catalog workflow button",
+      "workflow": "skills/requirements/polarion-traceability + skills/requirements/assertion-review",
+      "mode": "read-only evidence analysis"
+    },
+    {
+      "id": "catalog_functional_spec",
+      "name": "Functional Specification Generator",
+      "description": "Applies approved Copilot catalog guidance to loaded source documents to draft a source-cited functional specification with assumptions and open questions.",
+      "trigger": "catalog workflow button",
+      "workflow": "skills/authoring/func-spec-generator",
+      "mode": "draft generation from selected evidence"
+    },
+    {
+      "id": "catalog_test_failure_triage",
+      "name": "Test Failure Triage",
+      "description": "Parses uploaded JUnit XML, VSTest TRX, and text logs across multiple runs; groups failures by stage, test, and signature; identifies evidence-backed intermittent or repeatable patterns; and recommends next actions without changing CI.",
+      "trigger": "catalog workflow button",
+      "workflow": "skills/quality/test-failure-triage",
+      "mode": "advisory read-only log analysis"
+    },
+    {
+      "id": "catalog_data_analytics",
+      "name": "Data Analytics & Power BI Prep",
+      "description": "Profiles selected multi-sheet Excel or CSV data locally, then drafts a source-grounded Power BI data model, KPI/DAX candidates, and dashboard brief; exports the unchanged source workbook plus documentation without publishing.",
+      "trigger": "catalog workflow button",
+      "workflow": "skills/documents-data/xlsx + skills/authoring/visual-explainer",
+      "mode": "consent-gated profile analysis and Power BI handoff"
+    },
+      {
+        "id": "sdlc_ba_test",
+        "name": "SDLC BA & Test Pipeline",
+        "description": "Analyzes loaded project documents and Polarion work items to draft a requirements traceability matrix and test outlines.",
+        "trigger": "explicit chat request or analysis button",
+        "profile": "sdlc_ba_test",
+        "mode": "evidence-based draft analysis"
+      },
+      {
+        "id": "req_decomposition",
+        "name": "Requirement Decomposition & Test Design",
+        "description": "Decomposes a loaded high-level requirement into draft subsystem requirements, design guidance, and test cases.",
+        "trigger": "explicit chat request or analysis button",
+        "profile": "req_decomposition",
+        "mode": "draft generation from loaded requirement evidence"
+      },
+      {
+        "id": "api_test_gen",
+        "name": "API Test Generator",
+        "description": "Generates draft API test plans and automation code from a loaded OpenAPI specification.",
+        "trigger": "explicit chat request or analysis button",
+        "profile": "api_test_gen",
+        "mode": "draft generation from loaded API specification"
+      },
+    {
+      "id": "roadmap",
+      "name": "Automation Roadmap Generation",
+      "description": "Produces a phased automation roadmap toward MCP, Figma, and git/PR automation.",
+      "trigger": "analysis button",
+      "profile": "roadmap"
+    }
+  ],
+  "data_sources": [
+    "Local files (TXT, PDF, DOCX, PPTX, XLSX, XLS, MSG, images)",
+    "SharePoint document libraries",
+    "Polarion ALM work items",
+    "Folder scans with OCR support"
+  ],
+  "governance": {
+    "document_review_records": ".cache/document_reviews.sqlite3 retains extracted source text, confirmed checklists, findings, reviewer decisions and sign-off history; not encrypted or user-isolated by this feature",
+    "audit_log": ".cache/audit_log.sqlite3",
+    "cache_db": ".cache/app_cache.sqlite3",
+    "retrieval_index": ".cache/retrieval_index.sqlite3",
+    "access_control": "APP_PASSWORD environment variable (optional)",
+    "data_residency": "On-premise / Medtronic internal network",
+    "pii_handling": "Document review evidence and reviewer details persist locally in review records; restrict access and use approved data and retention policies"
+  },
+  "integrations": [
+    {
+      "name": "Medtronic GPT API",
+      "type": "LLM inference",
+      "auth": "API token + subscription key (refreshable)"
+    },
+    {
+      "name": "SharePoint Online",
+      "type": "Document source",
+      "auth": "Username / password (NTLM)"
+    },
+    {
+      "name": "Polarion ALM",
+      "type": "Work item source",
+      "auth": "Username / password"
+    }
+  ],
+  "export_formats": ["DOCX", "XLSX", "PPTX", "CSV"],
+  "tags": ["quality-engineering", "medical-device", "document-intelligence", "rag", "audit-ready"],
+  "last_updated": "2026-10-22"
+}
